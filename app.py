@@ -97,17 +97,26 @@ elif page == "สร้างข้อความ AI":
             st.text_area("ข้อความที่สร้าง", caption, height=260)
             st.download_button("ดาวน์โหลดข้อความ .txt", caption, file_name=f"caption_{p['id']}.txt")
             
+
 elif page == "สร้างวิดีโอ":
     st.subheader("สร้างวิดีโอสไลด์โชว์จากภาพสินค้า")
-    st.caption("ต้องติดตั้ง FFmpeg และระบุไฟล์ภาพที่คุณมีสิทธิ์ใช้งาน")
+    st.caption("สามารถเพิ่มข้อความและเพลงประกอบได้")
+
     if not products:
         st.warning("กรุณาเพิ่มสินค้าก่อน")
     else:
         options = {f'#{p["id"]} {p["name"]}': p for p in products}
         p = options[st.selectbox("เลือกสินค้า", list(options))]
-        uploaded = st.file_uploader("หรืออัปโหลดภาพสินค้า", type=["png","jpg","jpeg"], accept_multiple_files=True)
 
-        seconds = st.slider("ความยาวต่อภาพ (วินาที)", 2, 8, 3)
+        uploaded = st.file_uploader(
+            "อัปโหลดภาพสินค้า",
+            type=["png", "jpg", "jpeg"],
+            accept_multiple_files=True
+        )
+
+        seconds = st.slider(
+            "ความยาวต่อภาพ (วินาที)", 2, 8, 3
+        )
 
         overlay_text = st.text_area(
             "ข้อความบนวิดีโอ",
@@ -121,34 +130,53 @@ elif page == "สร้างวิดีโอ":
 
         if st.button("สร้าง MP4"):
             image_paths = []
+
             if uploaded:
                 folder = DATA_DIR / "uploads"
                 folder.mkdir(parents=True, exist_ok=True)
+
                 for i, f in enumerate(uploaded):
                     dest = folder / f"product_{p['id']}_{i}_{Path(f.name).name}"
                     dest.write_bytes(f.getvalue())
                     image_paths.append(str(dest))
+
             elif p["image_path"] and Path(p["image_path"]).exists():
                 image_paths.append(p["image_path"])
+
             if not image_paths:
-                st.error("ยังไม่มีภาพ กรุณาอัปโหลดภาพหรือกำหนดตำแหน่งไฟล์ภาพในข้อมูลสินค้า")
+                st.error("ยังไม่มีภาพ กรุณาอัปโหลดภาพสินค้า")
             else:
-                try: seconds = st.slider("ความยาวต่อภาพ (วินาที)", 2, 8, 3)
-        overlay_text = st.text_area(
-            "ข้อความบนวิดีโอ",
-            placeholder="เช่น โปรโมชันพิเศษ ราคาพิเศษ สั่งซื้อได้เลย"
-        )
+                try:
+                    audio_path = None
 
-        uploaded_audio = st.file_uploader(
-            "อัปโหลดเพลงประกอบ (MP3)",
-            type=["mp3"]
-        )
+                    if uploaded_audio:
+                        audio_folder = DATA_DIR / "audio"
+                        audio_folder.mkdir(parents=True, exist_ok=True)
 
-                    st.success(f"สร้างวิดีโอสำเร็จ: {out}")
+                        audio_path = audio_folder / f"product_{p['id']}.mp3"
+                        audio_path.write_bytes(uploaded_audio.getvalue())
+
+                    out = create_slideshow(
+                        image_paths,
+                        str(DATA_DIR / "videos" / f"product_{p['id']}.mp4"),
+                        seconds,
+                        overlay_text,
+                        str(audio_path) if audio_path else None
+                    )
+
+                    st.success("สร้างวิดีโอสำเร็จ")
                     st.video(out)
+
+                    with open(out, "rb") as video_file:
+                        st.download_button(
+                            "ดาวน์โหลดวิดีโอ MP4",
+                            video_file.read(),
+                            file_name=f"product_{p['id']}.mp4",
+                            mime="video/mp4"
+                        )
+
                 except Exception as e:
                     st.error(f"สร้างวิดีโอไม่สำเร็จ: {e}")
-
 elif page == "ประวัติและส่งออก":
     st.subheader("บันทึกการเผยแพร่")
     if products:
