@@ -78,6 +78,7 @@ def create_slideshow(
             "x=(w-text_w)/2:y=h-text_h-100"
         )
 
+
     # 4. คำสั่งสำหรับไฟล์วิดีโอ
     cmd += [
         "-vf", ",".join(filters),
@@ -93,15 +94,18 @@ def create_slideshow(
             "-map", "1:a:0",
             "-c:a", "aac",
             "-b:a", "192k",
+            "-af", "volume=1.0",
+            "-t", str(total_duration),
             "-shortest"
         ]
+    else:
+        cmd += ["-an"]
 
     cmd += [
         "-movflags", "+faststart",
         str(out)
     ]
-
-    result = subprocess.run(
+  
         cmd,
         capture_output=True,
         text=True
