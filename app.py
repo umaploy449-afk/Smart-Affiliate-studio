@@ -96,7 +96,7 @@ elif page == "สร้างข้อความ AI":
             caption = make_caption(p, tone, platform)
             st.text_area("ข้อความที่สร้าง", caption, height=260)
             st.download_button("ดาวน์โหลดข้อความ .txt", caption, file_name=f"caption_{p['id']}.txt")
-
+            
 elif page == "สร้างวิดีโอ":
     st.subheader("สร้างวิดีโอสไลด์โชว์จากภาพสินค้า")
     st.caption("ต้องติดตั้ง FFmpeg และระบุไฟล์ภาพที่คุณมีสิทธิ์ใช้งาน")
