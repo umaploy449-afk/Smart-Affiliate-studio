@@ -106,7 +106,19 @@ elif page == "สร้างวิดีโอ":
         options = {f'#{p["id"]} {p["name"]}': p for p in products}
         p = options[st.selectbox("เลือกสินค้า", list(options))]
         uploaded = st.file_uploader("หรืออัปโหลดภาพสินค้า", type=["png","jpg","jpeg"], accept_multiple_files=True)
+
         seconds = st.slider("ความยาวต่อภาพ (วินาที)", 2, 8, 3)
+
+        overlay_text = st.text_area(
+            "ข้อความบนวิดีโอ",
+            placeholder="เช่น โปรโมชันพิเศษ ราคาพิเศษ สั่งซื้อได้เลย"
+        )
+
+        uploaded_audio = st.file_uploader(
+            "อัปโหลดเพลงประกอบ (MP3)",
+            type=["mp3"]
+        )
+
         if st.button("สร้าง MP4"):
             image_paths = []
             if uploaded:
@@ -121,8 +133,17 @@ elif page == "สร้างวิดีโอ":
             if not image_paths:
                 st.error("ยังไม่มีภาพ กรุณาอัปโหลดภาพหรือกำหนดตำแหน่งไฟล์ภาพในข้อมูลสินค้า")
             else:
-                try:
-                    out = create_slideshow(image_paths, str(DATA_DIR / "videos" / f"product_{p['id']}.mp4"), seconds)
+                try: seconds = st.slider("ความยาวต่อภาพ (วินาที)", 2, 8, 3)
+        overlay_text = st.text_area(
+            "ข้อความบนวิดีโอ",
+            placeholder="เช่น โปรโมชันพิเศษ ราคาพิเศษ สั่งซื้อได้เลย"
+        )
+
+        uploaded_audio = st.file_uploader(
+            "อัปโหลดเพลงประกอบ (MP3)",
+            type=["mp3"]
+        )
+
                     st.success(f"สร้างวิดีโอสำเร็จ: {out}")
                     st.video(out)
                 except Exception as e:
